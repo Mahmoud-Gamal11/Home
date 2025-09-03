@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #003087; /* Deep Blue for primary */
+            --secondary: #0d1a26; /* Darker Blue for depth */
+            --accent: #00b7eb; /* Bright Cyan for accents */
+            --text: #e6f0fa; /* Light Blue-White for text */
+            --background: #0a1a2f; /* Dark Blue-Gray background */
+            --card-bg: rgba(0, 48, 135, 0.15); /* Semi-transparent based on primary */
+            --shadow: rgba(0, 0, 0, 0.5);
+            --glow: #00b7eb; /* Cyan glow for effects */
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            overflow-x: hidden;
+            perspective: 1500px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            animation: glowPulse 1.8s infinite alternate;
+            transform-style: preserve-3d;
+        }
+
+        .logo-img {
+            width: 55px;
+            height: 55px;
+            filter: drop-shadow(0 0 12px var(--glow));
+            transition: transform 0.5s ease;
+        }
+
+        .logo-img:hover {
+            transform: rotate(360deg) scale(1.2) translateZ(20px);
+        }
+
+        .logo-text {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-shadow: 0 0 6px var(--glow);
+        }
+
+        nav {
+            background: linear-gradient(135deg, var(--secondary), var(--background));
+            box-shadow: 0 4px 12px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            animation: slideDown 1.2s ease-out;
+            transform-style: preserve-3d;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        nav ul li a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.3rem;
+            padding: 0.9rem 1.8rem;
+            border-radius: 50px;
+            transition: background-color 0.5s ease, transform 0.5s ease, box-shadow 0.5s ease;
+            position: relative;
+            overflow: hidden;
+            font-weight: 600;
+            transform-style: preserve-3d;
+        }
+
+        nav ul li a::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 400%;
+            height: 400%;
+            background: radial-gradient(circle, rgba(0, 183, 235, 0.3), transparent);
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.7s ease;
+        }
+
+        nav ul li a:hover::before {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        nav ul li a:hover {
+            background-color: var(--accent);
+            transform: scale(1.25) rotateY(10deg) translateZ(15px);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        nav ul li a.active {
+            background-color: var(--accent);
+            transform: scale(1.15) translateZ(10px);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        .logout:hover {
+            background-color: #001f5c; /* Darker blue for logout */
+            transform: scale(1.3) rotateY(-10deg) translateZ(15px);
+        }
+
+        header {
+            position: relative;
+            text-align: center;
+            padding: 9rem 2rem;
+            background-image: url("../images/pexels-fauxels-3182773.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            color: var(--text);
+            animation: zoomIn 1.8s ease-in-out;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        .header-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 48, 135, 0.75), rgba(10, 26, 47, 0.75));
+            z-index: 1;
+            animation: gradientShift 6s infinite alternate;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+            animation: fadeInUp 1.5s ease-out;
+            transform-style: preserve-3d;
+        }
+
+        header h1 {
+            font-size: 4.5rem;
+            font-weight: 700;
+            margin-bottom: 1.8rem;
+            text-shadow: 0 0 12px var(--glow);
+            animation: textGlow 2.2s infinite alternate;
+            transform: translateZ(20px);
+        }
+
+        header p {
+            font-size: 1.8rem;
+            margin-bottom: 3.5rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            text-shadow: 0 0 6px var(--glow);
+            transform: translateZ(10px);
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            color: var(--text);
+            border: none;
+            padding: 1.4rem 3rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: transform 0.6s ease, box-shadow 0.6s ease;
+            box-shadow: 0 0 20px var(--glow);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 300%;
+            height: 300%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.4), transparent);
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.8s ease;
+        }
+
+        .cta-button:hover::before {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .cta-button:hover {
+            transform: scale(1.4) rotateX(5deg) translateZ(30px);
+            box-shadow: 0 0 30px var(--glow);
+        }
+
+        section {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .testimonials {
+            padding: 2rem 2rem 0;
+            background: linear-gradient(to bottom, var(--background), var(--secondary));
+            text-align: center;
+            margin-top: -2rem;
+            margin-bottom: 0;
+            perspective: 1500px;
+        }
+
+        .testimonials h2 {
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 2.5rem;
+            text-shadow: 0 0 12px var(--glow);
+            animation: textGlow 2.5s infinite alternate;
+            transform: translateZ(20px);
+        }
+
+        .testimonial-container {
+            display: flex;
+            justify-content: center;
+            gap: 3.5rem;
+            flex-wrap: wrap;
+            transform-style: preserve-3d;
+        }
+
+        .testimonial-card {
+            background: var(--card-bg);
+            padding: 3rem;
+            border-radius: 25px;
+            width: 340px;
+            box-shadow: 0 8px 15px var(--shadow);
+            animation: slideUp 1.2s ease-out forwards;
+            opacity: 0;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 48, 135, 0.25);
+            transition: transform 0.6s ease, box-shadow 0.6s ease;
+            transform-style: preserve-3d;
+            transform: rotateY(5deg);
+        }
+
+        .testimonial-card:nth-child(1) { animation-delay: 0.4s; transform: rotateY(10deg); }
+        .testimonial-card:nth-child(2) { animation-delay: 0.8s; transform: rotateY(-10deg); }
+        .testimonial-card:nth-child(3) { animation-delay: 1.2s; transform: rotateY(15deg); }
+        .testimonial-card:nth-child(4) { animation-delay: 1.6s; transform: rotateY(-15deg); }
+
+        .testimonial-card:hover {
+            transform: scale(1.2) rotateY(0deg) translateZ(50px);
+            box-shadow: 0 12px 25px var(--shadow), 0 0 25px var(--glow);
+        }
+
+        .testimonial-card p {
+            font-style: italic;
+            color: var(--text);
+            margin-bottom: 1.8rem;
+            font-size: 1.1rem;
+        }
+
+        .testimonial-card h4 {
+            font-size: 1.4rem;
+            color: var(--accent);
+        }
+
+        .testimonial-card .rating {
+            color: #00b7eb; /* Cyan for stars */
+            font-size: 1.2rem;
+            margin-top: 0.5rem;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 3.5rem;
+            padding: 2rem 2rem 2rem; /* Added padding-bottom */
+            flex-wrap: wrap;
+            background: var(--background);
+            margin-bottom: 0;
+            perspective: 1500px;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            padding: 3rem;
+            border-radius: 25px;
+            width: 340px;
+            text-align: center;
+            box-shadow: 0 8px 15px var(--shadow);
+            transition: transform 0.6s ease, box-shadow 0.6s ease, background 0.6s ease;
+            animation: bounceIn 1.2s ease-out forwards;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 48, 135, 0.25);
+            transform-style: preserve-3d;
+            transform: rotateX(10deg);
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.4s; transform: rotateX(15deg); }
+        .feature-card:nth-child(2) { animation-delay: 0.8s; transform: rotateX(-15deg); }
+        .feature-card:nth-child(3) { animation-delay: 1.2s; transform: rotateX(10deg); }
+
+        .feature-card:hover {
+            transform: translateY(-20px) scale(1.2) rotateX(0deg) translateZ(50px);
+            box-shadow: 0 12px 25px var(--shadow), 0 0 25px var(--glow);
+            background: rgba(0, 48, 135, 0.25);
+        }
+
+        .feature-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.8rem;
+            animation: iconPulse 2s infinite ease-in-out;
+            transform: translateZ(10px);
+        }
+
+        .feature-card h3 {
+            font-size: 2rem;
+            margin-bottom: 1.2rem;
+            color: var(--primary);
+            text-shadow: 0 0 6px var(--glow);
+        }
+
+        .feature-card p {
+            font-size: 1.2rem;
+            color: var(--text);
+        }
+
+        footer {
+            text-align: center;
+            padding: 4rem 2rem 2rem;
+            background: linear-gradient(to top, var(--secondary), var(--background));
+            color: var(--text);
+            font-size: 1.1rem;
+            box-shadow: 0 -4px 12px var(--shadow);
+            margin-top: 0;
+            transform-style: preserve-3d;
+        }
+
+        .footer-links {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+        }
+
+        .footer-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: color 0.5s ease, transform 0.5s ease;
+            transform-style: preserve-3d;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+            transform: scale(1.3) rotate(5deg) translateZ(10px);
+        }
+
+        @keyframes glowPulse {
+            from { text-shadow: 0 0 6px var(--glow); filter: drop-shadow(0 0 6px var(--glow)); }
+            to { text-shadow: 0 0 18px var(--glow); filter: drop-shadow(0 0 18px var(--glow)); }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes gradientShift {
+            from { background-position: 0% 50%; }
+            to { background-position: 100% 50%; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(70px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes textGlow {
+            from { text-shadow: 0 0 6px var(--glow); }
+            to { text-shadow: 0 0 20px var(--glow); }
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.4) translateZ(-50px); }
+            50% { opacity: 1; transform: scale(1.3) translateZ(20px); }
+            70% { transform: scale(0.95) translateZ(10px); }
+            100% { transform: scale(1) translateZ(0); }
+        }
+
+        @keyframes iconPulse {
+            0% { transform: scale(1) translateZ(0); }
+            50% { transform: scale(1.3) translateZ(10px); }
+            100% { transform: scale(1) translateZ(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(120px) translateZ(-50px); }
+            to { opacity: 1; transform: translateY(0) translateZ(0); }
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                flex-direction: column;
+                gap: 1.8rem;
+                align-items: center;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 1.8rem;
+            }
+
+            header h1 {
+                font-size: 3rem;
+            }
+
+            header p {
+                font-size: 1.4rem;
+            }
+
+            .features, .testimonial-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .feature-card, .testimonial-card {
+                width: 90%;
+                max-width: 450px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <img src="https://cdn-icons-png.flaticon.com/512/2995/2995350.png" alt="EAS Logo" class="logo-img">
+                <span class="logo-text">EAS</span>
+            </div>
+            <ul>
+                <li><a href="../Pages/home.html">Home</a></li>
+                <li><a href="../Pages/dashboard.html">Dashboard</a></li>
+                <li><a href="../Pages/User Management.html">User Management</a></li>
+                <li><a href="../Pages/login.html" class="logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <header>
+        <div class="header-overlay"></div>
+        <div class="header-content">
+            <h1>Employee Attendance System</h1>
+            <p>Elevate your team's efficiency with our state-of-the-art attendance platform – seamless, powerful, and elegant.</p>
+            <button class="cta-button" onclick="clicked()">Record Attendance Now</button>
+        </div>
+    </header>
+    <section class="testimonials">
+        <h2>What Our Clients Say</h2>
+        <div class="testimonial-container">
+            <div class="testimonial-card">
+                <p>"This platform transformed our HR processes, making attendance tracking effortless and reliable."</p>
+                <h4>Jane Doe, HR Manager</h4>
+                <div class="rating">★★★★★</div>
+            </div>
+            <div class="testimonial-card">
+                <p>"The intuitive design and robust reporting tools saved our team countless hours."</p>
+                <h4>John Smith, Team Lead</h4>
+                <div class="rating">★★★★☆</div>
+            </div>
+            <div class="testimonial-card">
+                <p>"Seamless integration with our existing systems – a must-have for any organization."</p>
+                <h4>Alex Johnson, Operations Director</h4>
+                <div class="rating">★★★★★</div>
+            </div>
+            <div class="testimonial-card">
+                <p>"Customizable and user-friendly, perfect for scaling our growing business."</p>
+                <h4>Sarah Lee, CEO</h4>
+                <div class="rating">★★★★★</div>
+            </div>
+        </div>
+        <br>
+        <br>
+    </section>
+    <section class="features">
+        <div class="feature-card">
+            <div class="feature-icon">📝</div>
+            <h3>Instant Recording</h3>
+            <p>Log attendance instantly with one-click precision, streamlining your workflow.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Comprehensive Reports</h3>
+            <p>Unlock actionable insights with detailed, accurate attendance analytics.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🖥️</div>
+            <h3>User-Friendly Interface</h3>
+            <p>A sophisticated yet intuitive design that empowers every user.</p>
+        </div>
+    </section>
+
+
+    <footer>
+        <p>&copy; 2025 Employee Attendance System. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Contact Us</a>
+            <a href="index.html">Click here</a>
+
+        </div>
+    </footer>
+    <script>
+        function clicked() {
+            window.location.href = "../Pages/dashboard.html";
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const links = document.querySelectorAll('nav ul li a');
+            const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+            links.forEach(link => {
+                const linkPath = link.getAttribute('href').split('/').pop();
+                if (linkPath === currentPath) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+
+            const sections = document.querySelectorAll('section');
+            const observerOptions = {
+                root: null,
+                threshold: 0.1,
+                rootMargin: '0px'
+            };
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    console.log('Observing:', entry.target.className, 'Is intersecting:', entry.isIntersecting);
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
